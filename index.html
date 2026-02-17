@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>災害情報マップ - リアルタイム被災情報集約</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin="" />
+
+  <!-- Leaflet MarkerCluster CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <!-- Application CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header id="app-header">
+    <div class="header-left">
+      <h1>
+        <span class="header-icon">&#x26A0;</span>
+        災害情報マップ
+      </h1>
+      <span class="header-subtitle">リアルタイム被災情報集約システム</span>
+    </div>
+    <div class="header-right">
+      <div id="last-updated" class="update-info">
+        最終更新: <span id="update-time">--:--</span>
+      </div>
+      <button id="btn-refresh" class="btn-icon" title="データを更新">
+        &#x21BB;
+      </button>
+      <button id="btn-toggle-sidebar" class="btn-icon" title="サイドバー表示/非表示">
+        &#x2630;
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div id="app-container">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar-open">
+      <!-- Alert Summary -->
+      <section id="alert-summary" class="sidebar-section">
+        <h2>警報・注意報サマリー</h2>
+        <div id="alert-counts" class="alert-counts">
+          <div class="alert-badge alert-special" title="特別警報">
+            <span class="badge-count" id="count-special">0</span>
+            <span class="badge-label">特別警報</span>
+          </div>
+          <div class="alert-badge alert-warning" title="警報">
+            <span class="badge-count" id="count-warning">0</span>
+            <span class="badge-label">警報</span>
+          </div>
+          <div class="alert-badge alert-advisory" title="注意報">
+            <span class="badge-count" id="count-advisory">0</span>
+            <span class="badge-label">注意報</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Disaster Filters -->
+      <section id="filter-section" class="sidebar-section">
+        <h2>災害カテゴリ</h2>
+        <div class="filter-list">
+          <label class="filter-item" data-category="earthquake">
+            <input type="checkbox" checked data-layer="earthquake" />
+            <span class="filter-icon filter-earthquake">&#x25CF;</span>
+            <span class="filter-label">地震</span>
+          </label>
+          <label class="filter-item" data-category="tsunami">
+            <input type="checkbox" checked data-layer="tsunami" />
+            <span class="filter-icon filter-tsunami">&#x25CF;</span>
+            <span class="filter-label">津波</span>
+          </label>
+          <label class="filter-item" data-category="flood">
+            <input type="checkbox" checked data-layer="flood" />
+            <span class="filter-icon filter-flood">&#x25CF;</span>
+            <span class="filter-label">洪水・浸水</span>
+          </label>
+          <label class="filter-item" data-category="landslide">
+            <input type="checkbox" checked data-layer="landslide" />
+            <span class="filter-icon filter-landslide">&#x25CF;</span>
+            <span class="filter-label">土砂災害・がけ崩れ</span>
+          </label>
+          <label class="filter-item" data-category="avalanche">
+            <input type="checkbox" checked data-layer="avalanche" />
+            <span class="filter-icon filter-avalanche">&#x25CF;</span>
+            <span class="filter-label">雪崩</span>
+          </label>
+          <label class="filter-item" data-category="road">
+            <input type="checkbox" checked data-layer="road" />
+            <span class="filter-icon filter-road">&#x25CF;</span>
+            <span class="filter-label">道路被害・通行止め</span>
+          </label>
+          <label class="filter-item" data-category="weather">
+            <input type="checkbox" checked data-layer="weather" />
+            <span class="filter-icon filter-weather">&#x25CF;</span>
+            <span class="filter-label">気象警報</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Data Sources -->
+      <section id="datasource-section" class="sidebar-section">
+        <h2>データソース</h2>
+        <div class="datasource-list">
+          <div class="datasource-item">
+            <span class="datasource-status" id="status-jma"></span>
+            <span>気象庁</span>
+          </div>
+          <div class="datasource-item">
+            <span class="datasource-status" id="status-mlit"></span>
+            <span>国土交通省</span>
+          </div>
+          <div class="datasource-item">
+            <span class="datasource-status" id="status-nhk"></span>
+            <span>NHK防災</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Disaster List -->
+      <section id="disaster-list-section" class="sidebar-section">
+        <h2>最新の災害情報</h2>
+        <div id="disaster-list" class="disaster-list">
+          <p class="loading-text">データを読み込み中...</p>
+        </div>
+      </section>
+
+      <!-- Legend -->
+      <section id="legend-section" class="sidebar-section">
+        <h2>凡例</h2>
+        <div class="legend-grid">
+          <div class="legend-item">
+            <span class="legend-marker legend-earthquake"></span>
+            <span>地震（震度別）</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-marker legend-tsunami"></span>
+            <span>津波警報・注意報</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-marker legend-flood"></span>
+            <span>洪水・氾濫</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-marker legend-landslide"></span>
+            <span>土砂災害</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-marker legend-avalanche"></span>
+            <span>雪崩</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-marker legend-road"></span>
+            <span>道路被害</span>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Map -->
+    <div id="map"></div>
+
+    <!-- Detail Panel -->
+    <div id="detail-panel" class="detail-panel hidden">
+      <button id="btn-close-detail" class="btn-close-detail">&times;</button>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <p>災害情報を取得中...</p>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""></script>
+
+  <!-- Leaflet MarkerCluster JS -->
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <!-- Application JS -->
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layers.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

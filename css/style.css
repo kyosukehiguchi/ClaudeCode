@@ -1,0 +1,628 @@
+/* ========================================
+   災害情報マップ - スタイルシート
+   ======================================== */
+
+/* Reset & Base */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --color-bg: #1a1a2e;
+  --color-surface: #16213e;
+  --color-surface-light: #1f3050;
+  --color-text: #e8e8e8;
+  --color-text-secondary: #a0a0b8;
+  --color-accent: #4fc3f7;
+  --color-danger: #ef5350;
+  --color-warning: #ffa726;
+  --color-advisory: #ffee58;
+  --color-success: #66bb6a;
+  --color-earthquake: #ef5350;
+  --color-tsunami: #42a5f5;
+  --color-flood: #29b6f6;
+  --color-landslide: #8d6e63;
+  --color-avalanche: #b0bec5;
+  --color-road: #ff9800;
+  --color-weather: #ab47bc;
+  --sidebar-width: 340px;
+  --header-height: 52px;
+  --transition-speed: 0.3s;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', 'Meiryo', sans-serif;
+  font-size: 14px;
+  color: var(--color-text);
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+/* Header */
+#app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  padding: 0 16px;
+  background: var(--color-surface);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  z-index: 1000;
+  position: relative;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-left h1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-icon {
+  font-size: 22px;
+  color: var(--color-warning);
+}
+
+.header-subtitle {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.update-info {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.btn-icon {
+  background: none;
+  border: 1px solid rgba(255,255,255,0.15);
+  color: var(--color-text);
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition-speed);
+}
+
+.btn-icon:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+/* Main Container */
+#app-container {
+  display: flex;
+  height: calc(100vh - var(--header-height));
+  position: relative;
+}
+
+/* Sidebar */
+#sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  background: var(--color-surface);
+  overflow-y: auto;
+  transition: margin-left var(--transition-speed) ease;
+  z-index: 500;
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+
+#sidebar.sidebar-closed {
+  margin-left: calc(-1 * var(--sidebar-width));
+}
+
+.sidebar-section {
+  padding: 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.sidebar-section h2 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+/* Alert Summary */
+.alert-counts {
+  display: flex;
+  gap: 8px;
+}
+
+.alert-badge {
+  flex: 1;
+  text-align: center;
+  padding: 10px 4px;
+  border-radius: 8px;
+  cursor: default;
+}
+
+.alert-special {
+  background: rgba(156, 39, 176, 0.2);
+  border: 1px solid rgba(156, 39, 176, 0.4);
+}
+
+.alert-warning {
+  background: rgba(239, 83, 80, 0.2);
+  border: 1px solid rgba(239, 83, 80, 0.4);
+}
+
+.alert-advisory {
+  background: rgba(255, 238, 88, 0.15);
+  border: 1px solid rgba(255, 238, 88, 0.3);
+}
+
+.badge-count {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.alert-special .badge-count { color: #ce93d8; }
+.alert-warning .badge-count { color: var(--color-danger); }
+.alert-advisory .badge-count { color: var(--color-advisory); }
+
+.badge-label {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+/* Filter List */
+.filter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filter-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background var(--transition-speed);
+}
+
+.filter-item:hover {
+  background: rgba(255,255,255,0.05);
+}
+
+.filter-item input[type="checkbox"] {
+  accent-color: var(--color-accent);
+  width: 16px;
+  height: 16px;
+}
+
+.filter-icon {
+  font-size: 18px;
+  width: 20px;
+  text-align: center;
+}
+
+.filter-earthquake { color: var(--color-earthquake); }
+.filter-tsunami { color: var(--color-tsunami); }
+.filter-flood { color: var(--color-flood); }
+.filter-landslide { color: var(--color-landslide); }
+.filter-avalanche { color: var(--color-avalanche); }
+.filter-road { color: var(--color-road); }
+.filter-weather { color: var(--color-weather); }
+
+.filter-label {
+  font-size: 13px;
+}
+
+/* Data Source Status */
+.datasource-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.datasource-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.datasource-status {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #555;
+}
+
+.datasource-status.status-ok { background: var(--color-success); }
+.datasource-status.status-error { background: var(--color-danger); }
+.datasource-status.status-loading {
+  background: var(--color-warning);
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Disaster List */
+.disaster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.disaster-list-item {
+  padding: 10px 12px;
+  background: var(--color-surface-light);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background var(--transition-speed);
+  border-left: 3px solid transparent;
+}
+
+.disaster-list-item:hover {
+  background: rgba(79, 195, 247, 0.1);
+}
+
+.disaster-list-item[data-category="earthquake"] { border-left-color: var(--color-earthquake); }
+.disaster-list-item[data-category="tsunami"] { border-left-color: var(--color-tsunami); }
+.disaster-list-item[data-category="flood"] { border-left-color: var(--color-flood); }
+.disaster-list-item[data-category="landslide"] { border-left-color: var(--color-landslide); }
+.disaster-list-item[data-category="avalanche"] { border-left-color: var(--color-avalanche); }
+.disaster-list-item[data-category="road"] { border-left-color: var(--color-road); }
+.disaster-list-item[data-category="weather"] { border-left-color: var(--color-weather); }
+
+.disaster-list-item .item-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.disaster-list-item .item-meta {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  display: flex;
+  gap: 8px;
+}
+
+.loading-text {
+  text-align: center;
+  color: var(--color-text-secondary);
+  padding: 20px 0;
+}
+
+/* Legend */
+.legend-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.legend-marker {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-earthquake { background: var(--color-earthquake); }
+.legend-tsunami { background: var(--color-tsunami); }
+.legend-flood { background: var(--color-flood); }
+.legend-landslide { background: var(--color-landslide); }
+.legend-avalanche { background: var(--color-avalanche); }
+.legend-road { background: var(--color-road); }
+
+/* Map */
+#map {
+  flex: 1;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Detail Panel */
+.detail-panel {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 380px;
+  height: 100%;
+  background: var(--color-surface);
+  z-index: 600;
+  overflow-y: auto;
+  box-shadow: -4px 0 20px rgba(0,0,0,0.3);
+  transition: transform var(--transition-speed) ease;
+  transform: translateX(0);
+}
+
+.detail-panel.hidden {
+  transform: translateX(100%);
+  pointer-events: none;
+}
+
+.btn-close-detail {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--color-text);
+  font-size: 24px;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.btn-close-detail:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+#detail-content {
+  padding: 20px;
+}
+
+#detail-content h3 {
+  font-size: 18px;
+  margin-bottom: 12px;
+  padding-right: 30px;
+}
+
+#detail-content .detail-category {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.detail-category.cat-earthquake { background: rgba(239,83,80,0.2); color: var(--color-earthquake); }
+.detail-category.cat-tsunami { background: rgba(66,165,245,0.2); color: var(--color-tsunami); }
+.detail-category.cat-flood { background: rgba(41,182,246,0.2); color: var(--color-flood); }
+.detail-category.cat-landslide { background: rgba(141,110,99,0.2); color: var(--color-landslide); }
+.detail-category.cat-avalanche { background: rgba(176,190,197,0.2); color: var(--color-avalanche); }
+.detail-category.cat-road { background: rgba(255,152,0,0.2); color: var(--color-road); }
+.detail-category.cat-weather { background: rgba(171,71,188,0.2); color: var(--color-weather); }
+
+#detail-content .detail-info-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  margin: 16px 0;
+}
+
+#detail-content .detail-info-grid dt {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+#detail-content .detail-info-grid dd {
+  font-size: 13px;
+}
+
+#detail-content .detail-description {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+
+#detail-content .detail-source {
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+#detail-content .detail-source a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+#detail-content .detail-source a:hover {
+  text-decoration: underline;
+}
+
+/* Earthquake intensity colors in detail */
+.intensity-display {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.intensity-1 { background: #f2f2ff; color: #333; }
+.intensity-2 { background: #00aaff; color: #fff; }
+.intensity-3 { background: #0041ff; color: #fff; }
+.intensity-4 { background: #fae696; color: #333; }
+.intensity-5l { background: #ffe600; color: #333; }
+.intensity-5u { background: #ff9900; color: #fff; }
+.intensity-6l { background: #ff2800; color: #fff; }
+.intensity-6u { background: #a50021; color: #fff; }
+.intensity-7 { background: #b40068; color: #fff; }
+
+/* Loading Overlay */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(26, 26, 46, 0.95);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.5s ease;
+}
+
+.loading-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid rgba(79, 195, 247, 0.2);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-overlay p {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+/* Leaflet custom popup styling */
+.leaflet-popup-content-wrapper {
+  background: var(--color-surface) !important;
+  color: var(--color-text) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4) !important;
+}
+
+.leaflet-popup-tip {
+  background: var(--color-surface) !important;
+}
+
+.leaflet-popup-content {
+  margin: 12px 16px !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+
+.leaflet-popup-content .popup-title {
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.leaflet-popup-content .popup-category {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.leaflet-popup-content .popup-info {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.leaflet-popup-content .popup-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--color-accent);
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.leaflet-popup-content .popup-link:hover {
+  text-decoration: underline;
+}
+
+/* Custom circle marker for earthquakes */
+.earthquake-marker {
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.8);
+  box-shadow: 0 0 10px rgba(239, 83, 80, 0.5);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.15);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,0.25);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  :root {
+    --sidebar-width: 100%;
+  }
+
+  #sidebar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    z-index: 800;
+  }
+
+  #sidebar.sidebar-closed {
+    margin-left: -100%;
+  }
+
+  .detail-panel {
+    width: 100%;
+  }
+
+  .header-subtitle {
+    display: none;
+  }
+}
